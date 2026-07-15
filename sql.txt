@@ -1,0 +1,198 @@
+1)
+SELECT *
+FROM Customers c
+INNER JOIN Orders o
+   ON c.customer_id = o.customer_id
+WHERE c.customer_id = 101;
+ 
+2)
+SELECT *
+FROM Customers c
+INNER JOIN Orders o
+   ON c.customer_id = o.customer_id
+WHERE c.address LIKE '%Hyderabad%';
+ 
+ 3)
+SELECT *
+FROM Products p
+INNER JOIN Categories cat
+   ON p.category_id = cat.category_id;
+ 
+ 4)
+SELECT *
+FROM Customers c
+INNER JOIN Orders o
+   ON c.customer_id = o.customer_id
+INNER JOIN Order_Items oi
+   ON o.order_id = oi.order_id
+INNER JOIN Products p
+   ON oi.product_id = p.product_id
+WHERE c.customer_id = 101;
+ 
+
+
+5)
+SELECT *
+FROM Order_Items oi
+INNER JOIN Orders o
+   ON oi.order_id = o.order_id;
+ 
+ 
+6)
+SELECT p.*, SUM(oi.quantity) AS total_items_ordered
+FROM Products p
+INNER JOIN Order_Items oi
+   ON p.product_id = oi.product_id
+GROUP BY p.product_id
+ORDER BY total_items_ordered DESC;
+ 
+
+
+7)
+SELECT *
+FROM Customers c
+INNER JOIN Orders o
+   ON c.customer_id = o.customer_id
+ORDER BY o.total_amount DESC
+LIMIT 1;
+ 
+
+
+8)
+SELECT DISTINCT c.*
+FROM Customers c
+INNER JOIN Orders o
+   ON c.customer_id = o.customer_id
+INNER JOIN Order_Items oi
+   ON o.order_id = oi.order_id
+WHERE oi.product_id = 501;
+ 
+ 
+
+
+9)
+SELECT p.*, SUM(oi.quantity * oi.item_price) AS total_revenue
+FROM Products p
+INNER JOIN Order_Items oi
+   ON p.product_id = oi.product_id
+GROUP BY p.product_id
+ORDER BY total_revenue DESC;
+ 
+ 
+10)
+SELECT cat.*, p.*, SUM(oi.quantity) AS total_quantity_sold
+FROM Categories cat
+INNER JOIN Products p
+   ON cat.category_id = p.category_id
+INNER JOIN Order_Items oi
+   ON p.product_id = oi.product_id
+GROUP BY cat.category_id, p.product_id
+HAVING SUM(oi.quantity) = (
+   SELECT MAX(prod_totals.total_qty)
+   FROM (
+       SELECT p2.product_id, SUM(oi2.quantity) AS total_qty
+       FROM Products p2
+       INNER JOIN Order_Items oi2
+           ON p2.product_id = oi2.product_id
+       WHERE p2.category_id = cat.category_id
+       GROUP BY p2.product_id
+   ) AS prod_totals
+);
+ 
+
+
+11)
+SELECT *
+FROM Orders o
+INNER JOIN Order_Items oi
+   ON o.order_id = oi.order_id
+INNER JOIN Products p
+   ON oi.product_id = p.product_id
+ORDER BY o.order_id;
+ 
+12)
+SELECT AVG(customer_item_totals.total_items) AS avg_items_per_customer
+FROM (
+   SELECT o.customer_id, SUM(oi.quantity) AS total_items
+   FROM Orders o
+   INNER JOIN Order_Items oi
+       ON o.order_id = oi.order_id
+   GROUP BY o.customer_id
+) AS customer_item_totals;
+ 
+ 
+13)
+SELECT c.*
+FROM Customers c
+LEFT JOIN Orders o
+   ON c.customer_id = o.customer_id
+WHERE o.order_id IS NULL;
+ 
+ 14)
+SELECT c.*, o.*, SUM(oi.quantity) AS total_items_in_order
+FROM Orders o
+INNER JOIN Customers c
+   ON o.customer_id = c.customer_id
+INNER JOIN Order_Items oi
+   ON o.order_id = oi.order_id
+GROUP BY c.customer_id, o.order_id
+HAVING SUM(oi.quantity) > 5;
+
+15)
+SELECT cat.*, SUM(oi.quantity) AS total_products_sold
+FROM Categories cat
+INNER JOIN Products p
+   ON cat.category_id = p.category_id
+INNER JOIN Order_Items oi
+   ON p.product_id = oi.product_id
+GROUP BY cat.category_id
+ORDER BY total_products_sold DESC;
+ 
+ 
+16)
+SELECT *
+FROM Orders o
+INNER JOIN Order_Items oi
+   ON o.order_id = oi.order_id
+INNER JOIN Products p
+   ON oi.product_id = p.product_id
+WHERE o.order_date >= CURDATE() - INTERVAL 30 DAY
+ORDER BY o.order_date DESC;
+ 
+ 17)
+SELECT DISTINCT p.*
+FROM Products p
+INNER JOIN Order_Items oi
+   ON p.product_id = oi.product_id
+WHERE p.stock_quantity = 0;
+ 18)
+SELECT p.*
+FROM Products p
+LEFT JOIN Order_Items oi
+   ON p.product_id = oi.product_id
+LEFT JOIN Orders o
+   ON oi.order_id = o.order_id
+   AND o.order_date >= CURDATE() - INTERVAL 6 MONTH
+WHERE o.order_id IS NULL;
+ 
+ 
+19)
+SELECT *
+FROM Customers c
+INNER JOIN Orders o
+   ON c.customer_id = o.customer_id
+WHERE o.total_amount > 5000;
+ 
+ 
+20)
+SELECT c.*, SUM(oi.quantity * oi.item_price) AS total_sales_amount
+FROM Customers c
+INNER JOIN Orders o
+   ON c.customer_id = o.customer_id
+INNER JOIN Order_Items oi
+   ON o.order_id = oi.order_id
+GROUP BY c.customer_id
+ORDER BY total_sales_amount DESC;
+ 
+
+
